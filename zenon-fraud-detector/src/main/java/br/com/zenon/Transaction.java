@@ -3,6 +3,7 @@ package br.com.zenon;
 import br.com.zenon.enums.TransactionType;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
 public record Transaction(
         int step,
@@ -13,6 +14,15 @@ public record Transaction(
         boolean isFraud,
         boolean isFlaggedFraud
 ) {
+    public Transaction{
+        Objects.requireNonNull(type);
+        Objects.requireNonNull(amount);
+        Objects.requireNonNull(origin);
+        Objects.requireNonNull(destination);
+
+        if(step <= 0) throw new IllegalArgumentException("O valor do step deve ser maior que zero: " + step);
+        if(amount.signum() < 0) throw new IllegalArgumentException("O valor do amount deve ser maior ou igual a 0: " + amount);
+    }
 
     @Override
     public String toString() {
