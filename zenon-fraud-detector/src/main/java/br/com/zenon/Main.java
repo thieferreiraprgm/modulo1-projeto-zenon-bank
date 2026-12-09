@@ -4,6 +4,7 @@ import br.com.zenon.enums.TransactionType;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -30,6 +31,34 @@ public class Main {
         List<Transaction> transactionBadData = transactionIngestor.read("data/paysim_with_bad_data.csv");
         transactionBadData.forEach(IO::println);
 
+        IO.println("_________________________________________________");
+
+        var fraudAnalyzer = new FraudAnalyzer(transactions);
+
+        long fraudCount = fraudAnalyzer.countFrauds();
+
+        IO.println("O Total de frauds e: " +fraudCount);
+
+        IO.println("_________________________________________________");
+
+        List<BigDecimal> highestFraudAmounts = fraudAnalyzer .findHighestValueFraudsAmounts(3);
+
+        IO.println("Top 3 das Fraudes de maior valor: ");
+
+        highestFraudAmounts.forEach(amount -> IO.println("- %.2f".formatted(amount)));
+
+        List<String> suspciousClients = fraudAnalyzer.findTopSuspciousClient(5);
+        IO.println("Top 5 dos clientes suspeitos");
+        suspciousClients.forEach(IO::println);
+
+        BigDecimal totalFraudLoss = fraudAnalyzer.calculateTotalFraudLoss();
+
+        IO.println("Prejuizo Total: " +totalFraudLoss);
+
+        Map<TransactionType, Long> fraudCountByType = fraudAnalyzer.countFraudsByType();
+
+        IO.println("Fraudes por Tipo: ");
+        fraudCountByType.forEach((TransactionType type, Long count) -> IO.println("- %s: %d".formatted(type, count)));
     }
 
 }
