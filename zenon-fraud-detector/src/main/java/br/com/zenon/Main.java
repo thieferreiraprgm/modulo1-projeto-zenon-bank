@@ -37,11 +37,11 @@ public class Main {
 
         long fraudCount = fraudAnalyzer.countFrauds();
 
-        IO.println("O Total de frauds e: " +fraudCount);
+        IO.println("O Total de frauds e: " + fraudCount);
 
         IO.println("_________________________________________________");
 
-        List<BigDecimal> highestFraudAmounts = fraudAnalyzer .findHighestValueFraudsAmounts(3);
+        List<BigDecimal> highestFraudAmounts = fraudAnalyzer.findHighestValueFraudsAmounts(3);
 
         IO.println("Top 3 das Fraudes de maior valor: ");
 
@@ -53,12 +53,54 @@ public class Main {
 
         BigDecimal totalFraudLoss = fraudAnalyzer.calculateTotalFraudLoss();
 
-        IO.println("Prejuizo Total: " +totalFraudLoss);
+        IO.println("Prejuizo Total: " + totalFraudLoss);
 
         Map<TransactionType, Long> fraudCountByType = fraudAnalyzer.countFraudsByType();
 
         IO.println("Fraudes por Tipo: ");
         fraudCountByType.forEach((TransactionType type, Long count) -> IO.println("- %s: %d".formatted(type, count)));
+
+        IO.println("Transação por nome: ");
+        TransactionRepository transactionRepository;
+        transactionRepository = new TransactionListRepository(transactions);
+        String nomeBusca = "C1231006815";
+        String nomeIncorreto = "C12345";
+
+        long startTimeList = System.nanoTime();
+
+        transactionRepository.findByOriginName(nomeBusca)
+                .ifPresentOrElse(
+                        transacao -> IO.println("Transação encontrada:\n" + transacao),
+                        () -> IO.println("Nenhuma transação encontrada para o cliente: " + nomeBusca)
+                );
+        long endTimeList = System.nanoTime();
+        IO.println("Tempo de processamento: " + ((endTimeList - startTimeList) / 1_000_000.0));
+
+        long startTimeListError = System.nanoTime();
+
+
+        transactionRepository.findByOriginName(nomeIncorreto)
+                .ifPresentOrElse(
+                        transacao -> IO.println("Transação encontrada:\n" + transacao),
+                        () -> IO.println("Nenhuma transação encontrada para o cliente: " + nomeIncorreto)
+                );
+        long endTimeListError = System.nanoTime();
+
+        IO.println("Tempo de processamento: "+ ((endTimeListError - startTimeListError) / 1_000_000.0));
+
+        transactionRepository = new TransactionMapRepository(transactions);
+
+        startTimeList = System.nanoTime();
+
+        transactionRepository.findByOriginName(nomeBusca)
+                .ifPresentOrElse(
+                        transacao -> IO.println("Transação encontrada:\n" + transacao),
+                        () -> IO.println("Nenhuma transação encontrada para o cliente: " + nomeBusca)
+                );
+        endTimeList = System.nanoTime();
+        IO.println("Tempo de processamento MAP: " + ((endTimeList - startTimeList) / 1_000_000.0));
+
+
     }
 
 }
